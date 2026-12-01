@@ -125,19 +125,30 @@ macssh get prod /opt/app/dist ./dist
 
 省略远端路径时，文件传到远端家目录；省略本地路径时，下载到当前目录。文件夹会递归复制，跳板机同样生效。
 
-下载支持远端通配符；请用单引号包裹模式，避免被本地 Shell 提前处理：
+`macssh` 生成的是标准 OpenSSH 配置，因此上传和下载也可以直接使用原生
+`scp`。需要通配符或一次传输多个文件时，使用 `scp` 更灵活：
+
+```bash
+# 上传多个文件
+scp ./dist/*.zip prod:/tmp/
+
+# 下载多个文件；请用单引号避免通配符被本地 Shell 提前处理
+scp 'prod:/var/log/*.zip' ./downloads/
+
+# 上传或下载整个目录
+scp -r ./dist prod:/opt/app/
+scp -r prod:/opt/app/dist ./
+```
+
+`macssh get` 支持远端通配符，例如：
 
 ```bash
 macssh get prod '/var/log/xx*.zip' ./downloads/
 ```
 
-`put` 目前仅支持上传单个本地文件或目录，不支持本地通配符或一次上传多个本地文件。批量上传可直接使用原生 `scp`：
-
-```bash
-scp ./xx*.zip prod:/tmp/
-```
-
-`upload` / `download` 是 `put` / `get` 的别名。大目录增量同步仍可直接用 `rsync`。
+`macssh put` 目前仅支持单个本地文件或目录，不支持本地通配符或一次上传
+多个文件。`put` / `get` 是更易记的传输封装，并会自动处理目录递归；
+`upload` / `download` 是它们的别名。大目录增量同步仍可直接使用 `rsync`。
 
 ## 7. 使用原生 SSH 工具
 

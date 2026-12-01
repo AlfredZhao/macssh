@@ -54,6 +54,10 @@ Tunnel options:
   --local PORT    Local port (default: same as remote port)
   --bind ADDRESS  Local IPv4 address to listen on (default: 127.0.0.1)
   --compress      Enable SSH compression
+
+Transfer notes:
+  put uploads one file or folder; get supports remote wildcards.
+  Use scp directly for multiple files, wildcards, or advanced transfers.
 EOF
 }
 
