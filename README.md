@@ -2,6 +2,10 @@
 
 `macssh` 是一个面向 macOS Terminal 的轻量 SSH 主机管理工具。它使用 macOS 自带的 OpenSSH，不保存密码和私钥内容。
 
+Linux 继续使用当前 Bash 版本。Windows 提供独立的 PowerShell 5.1 实现
+`macssh.ps1`，不会改变 macOS/Linux 的安装和运行方式；安装方法见
+`README-Windows.md`。
+
 ## 1. 安装
 
 在项目目录执行：
