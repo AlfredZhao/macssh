@@ -36,7 +36,7 @@ try {
     if ($errors.Count -ne 0) { Fail-Test ($errors | ForEach-Object Message | Out-String) }
 
     $version = Run-Macssh @('--version')
-    if ($version -notmatch '^macssh 0\.5\.0-windows\.1$') { Fail-Test "unexpected version output: $version" }
+    if ($version -notmatch '^macssh 0\.5\.0-windows\.2$') { Fail-Test "unexpected version output: $version" }
 
     Run-Macssh @('add', 'prod', '--host', '10.0.0.8', '--user', 'ubuntu', '--port', '2222',
         '--key', 'C:\Users\tester\.ssh\prod.pem', '--tags', 'production', '--yes') | Out-Null

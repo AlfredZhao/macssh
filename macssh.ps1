@@ -4,7 +4,7 @@
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 
-$script:Version = '0.5.0-windows.1'
+$script:Version = '0.5.0-windows.2'
 $script:SshHome = if ($env:MACSSH_HOME) { $env:MACSSH_HOME } else { Join-Path $HOME '.ssh' }
 $script:ConfigFile = if ($env:MACSSH_CONFIG) { $env:MACSSH_CONFIG } else { Join-Path $script:SshHome 'config.d\macssh.conf' }
 $script:MainConfig = if ($env:MACSSH_MAIN_CONFIG) { $env:MACSSH_MAIN_CONFIG } else { Join-Path $script:SshHome 'config' }
@@ -388,8 +388,13 @@ function Run-Connect {
     }
     $name = Resolve-HostName $name
     $ssh = Get-OpenSshCommand 'ssh.exe'
-    & $ssh $name
-    return $LASTEXITCODE
+    # Main's output is collected below so that command output and the numeric
+    # exit code can be separated. Invoking ssh directly here would therefore
+    # capture its stdout, preventing it from seeing a normal interactive
+    # console and hiding the remote prompt until ssh exits. Start it with the
+    # current console handles instead.
+    $process = Start-Process -FilePath $ssh -ArgumentList @($name) -NoNewWindow -Wait -PassThru
+    return [int]$process.ExitCode
 }
 
 function Run-Test {
