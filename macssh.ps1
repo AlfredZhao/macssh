@@ -625,12 +625,12 @@ function Run-Tunnel {
     if ($Arguments.Count -eq 0) { Fail-Macssh 'usage: macssh tunnel [start] <name> <remote-port> [--local LOCAL_PORT] [--bind ADDRESS]' }
     $operation = [string]$Arguments[0]
     if ($operation -in @('list', 'ls')) {
-        $rest = if ($Arguments.Count -gt 1) { $Arguments[1..($Arguments.Count - 1)] } else { @() }
+        $rest = @(if ($Arguments.Count -gt 1) { $Arguments[1..($Arguments.Count - 1)] })
         Run-TunnelList $rest
         return
     }
     if ($operation -in @('stop', 'rm', 'kill')) {
-        $rest = if ($Arguments.Count -gt 1) { $Arguments[1..($Arguments.Count - 1)] } else { @() }
+        $rest = @(if ($Arguments.Count -gt 1) { $Arguments[1..($Arguments.Count - 1)] })
         Run-TunnelStop $rest
         return
     }
@@ -660,7 +660,7 @@ function Run-Config {
 function Main {
     param([object[]]$Arguments)
     $command = if ($Arguments.Count -gt 0) { [string]$Arguments[0] } else { 'connect' }
-    $rest = if ($Arguments.Count -gt 1) { $Arguments[1..($Arguments.Count - 1)] } else { @() }
+    $rest = @(if ($Arguments.Count -gt 1) { $Arguments[1..($Arguments.Count - 1)] })
     switch ($command) {
         'add' { Run-Add $rest; return 0 }
         'list' { Run-List $rest; return 0 }
@@ -699,6 +699,15 @@ function Main {
     }
 }
 
-$exitCode = Main $args
-if ($null -eq $exitCode) { $exitCode = 0 }
-exit ([int]$exitCode)
+$mainResult = @(Main $args)
+if ($mainResult.Count -eq 0) {
+    exit 0
+}
+
+# PowerShell writes both normal command output and return values to the same
+# success stream. Main always emits its numeric exit code last, so forward any
+# preceding output before converting the final item to the process exit code.
+if ($mainResult.Count -gt 1) {
+    $mainResult[0..($mainResult.Count - 2)] | Write-Output
+}
+exit ([int]$mainResult[$mainResult.Count - 1])

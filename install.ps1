@@ -11,11 +11,20 @@ if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
 }
 
 New-Item -ItemType Directory -Path $Prefix -Force | Out-Null
-Copy-Item -LiteralPath $source -Destination (Join-Path $Prefix 'macssh.ps1') -Force
+$installedScript = 'macssh-core.ps1'
+Copy-Item -LiteralPath $source -Destination (Join-Path $Prefix $installedScript) -Force
+
+# Remove installations created by older versions. Keeping a macssh.ps1 next
+# to macssh.cmd makes PowerShell resolve the script before the launcher, which
+# bypasses the launcher's per-process execution-policy override.
+$legacyScript = Join-Path $Prefix 'macssh.ps1'
+if (Test-Path -LiteralPath $legacyScript -PathType Leaf) {
+    Remove-Item -LiteralPath $legacyScript -Force
+}
 
 $launcher = @'
 @echo off
-powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0macssh.ps1" %*
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0macssh-core.ps1" %*
 '@
 $ascii = New-Object System.Text.ASCIIEncoding
 [System.IO.File]::WriteAllText((Join-Path $Prefix 'macssh.cmd'), $launcher, $ascii)
